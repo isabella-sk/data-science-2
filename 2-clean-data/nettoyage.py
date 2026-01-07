@@ -7,15 +7,15 @@ from currency_converter import CurrencyConverter
 df = pd.read_csv("1-extraction-data/books_scraped.csv")
 
 # Supprimer le symbole £ mal encodé
-df["Prix"] = df["Prix"].str.replace("Â£", "", regex=False)
+df["price"] = df["price"].str.replace("Â£", "", regex=False)
 
-df["Prix"] = df["Prix"].astype(float)
+df["price"] = df["price"].astype(float)
 
 # Conversion devise £ -> €
 c = CurrencyConverter()
-df["Prix"] = df["Prix"].apply(lambda x: c.convert(x, "GBP", "EUR"))
-df["Prix"] = df["Prix"].apply(lambda x: f"{round(x):.2f} €")
-df["Disponibilité"] = df["Disponibilité"].str.contains("In stock")
+df["price"] = df["price"].apply(lambda x: c.convert(x, "GBP", "EUR"))
+df["price"] = df["price"].apply(lambda x: round(x, 2))
+df["availability"] = df["availability"].str.contains("In stock")
 
 descriptions = []
 covers = []
@@ -32,7 +32,7 @@ rating_map = {
     "Five": 5
 }
 
-for url in df["URL"]:
+for url in df["url"]:
     response = requests.get(url)
     soup = BeautifulSoup(response.text, "html.parser")
 
@@ -54,11 +54,11 @@ for url in df["URL"]:
     notes.append(rating_map.get(rating_class, 0))
 
 df["description"] = descriptions
+df["description"] = df["description"].str[:150].str.strip() + "..."
 df["cover"] = covers
 df["stock"] = stocks
 df["rating"] = notes
 
-# Export JSON final
 df.to_json(
     "books_clean.json",
     orient="records",

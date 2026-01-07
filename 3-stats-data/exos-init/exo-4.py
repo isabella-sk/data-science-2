@@ -8,5 +8,5 @@ data = {
 
 df = pd.DataFrame(data)
 
-print("\nPrix moyen par catégorie :\n", df.groupby("categorie")["prix"].mean())
-print("\nPrix médian par catégorie :\n", df.groupby("categorie")["prix"].median())
+print("\nPrix moyen par cat :\n", df.groupby("categorie")["prix"].mean())
+print("\nPrix médian par cat :\n", df.groupby("categorie")["prix"].median())
