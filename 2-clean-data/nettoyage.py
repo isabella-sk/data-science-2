@@ -4,22 +4,18 @@ from bs4 import BeautifulSoup
 from urllib.parse import urljoin
 from currency_converter import CurrencyConverter
 
-
 df = pd.read_csv("1-extraction-data/books_scraped.csv")
-
 
 # Supprimer le symbole £ mal encodé
 df["Prix"] = df["Prix"].str.replace("Â£", "", regex=False)
 
-# Conversion en float
 df["Prix"] = df["Prix"].astype(float)
 
-# Conversion devise £ - €
+# Conversion devise £ -> €
 c = CurrencyConverter()
 df["Prix"] = df["Prix"].apply(lambda x: c.convert(x, "GBP", "EUR"))
-
+df["Prix"] = df["Prix"].apply(lambda x: f"{round(x):.2f} €")
 df["Disponibilité"] = df["Disponibilité"].str.contains("In stock")
-
 
 descriptions = []
 covers = []
@@ -57,13 +53,12 @@ for url in df["URL"]:
     rating_class = rating_tag["class"][1] if rating_tag else None
     notes.append(rating_map.get(rating_class, 0))
 
+df["description"] = descriptions
+df["cover"] = covers
+df["stock"] = stocks
+df["rating"] = notes
 
-df["Description"] = descriptions
-df["Couverture"] = covers
-df["Stock"] = stocks
-df["Note"] = notes
-
-
+# Export JSON final
 df.to_json(
     "books_clean.json",
     orient="records",
@@ -71,4 +66,4 @@ df.to_json(
     indent=2
 )
 
-print("Exercice terminé — fichier books_clean.json généré")
+print("fichier books_clean.json généré")
